@@ -1,0 +1,87 @@
+---
+import type { MarketData } from '../types/market';
+
+interface Props {
+  data: MarketData[];
+  metricKey: keyof Omit<MarketData, 'date'>;
+  title: string;
+}
+
+const { data, metricKey, title } = Astro.props;
+
+const values = data.map(d => d[metricKey] as number);
+const minValue = Math.min(...values);
+const maxValue = Math.max(...values);
+const range = maxValue - minValue;
+
+const points = data.map((d, i) => {
+  const x = (i / (data.length - 1)) * 100;
+  const value = d[metricKey] as number;
+  const y = 100 - ((value - minValue) / range) * 100;
+  return `${x},${y}`;
+}).join(' ');
+
+const formatValue = (value: number) => {
+  if (metricKey === 'medianHomePrice') {
+    return `$${(value / 1000).toFixed(0)}K`;
+  } else if (metricKey === 'mortgageRate') {
+    return `${value.toFixed(2)}%`;
+  } else if (metricKey === 'inventoryLevel') {
+    return `${value.toFixed(1)}`;
+  } else if (metricKey === 'daysOnMarket') {
+    return `${value.toFixed(0)}`;
+  }
+  return value.toFixed(2);
+};
+---
+
+<div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+  <h3 class="text-lg font-semibold text-gray-800 mb-4">{title}</h3>
+  
+  <div class="relative h-48">
+    <svg viewBox="0 0 100 100" class="w-full h-full" preserveAspectRatio="none">
+      <!-- Grid lines -->
+      <line x1="0" y1="25" x2="100" y2="25" stroke="#e5e7eb" stroke-width="0.5" />
+      <line x1="0" y1="50" x2="100" y2="50" stroke="#e5e7eb" stroke-width="0.5" />
+      <line x1="0" y1="75" x2="100" y2="75" stroke="#e5e7eb" stroke-width="0.5" />
+      
+      <!-- Area under the line -->
+      <polygon 
+        points={`0,100 ${points} 100,100`}
+        fill="url(#gradient)"
+        opacity="0.3"
+      />
+      
+      <!-- Line -->
+      <polyline
+        points={points}
+        fill="none"
+        stroke="#2563eb"
+        stroke-width="2"
+        vector-effect="non-scaling-stroke"
+      />
+      
+      <!-- Gradient definition -->
+      <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#2563eb;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#2563eb;stop-opacity:0" />
+        </linearGradient>
+      </defs>
+    </svg>
+    
+    <!-- Y-axis labels -->
+    <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-xs text-gray-500 -ml-12">
+      <span>{formatValue(maxValue)}</span>
+      <span>{formatValue((maxValue + minValue) / 2)}</span>
+      <span>{formatValue(minValue)}</span>
+    </div>
+  </div>
+  
+  <!-- X-axis labels -->
+  <div class="flex justify-between text-xs text-gray-500 mt-2">
+    <span>{new Date(data[0].date).toLocaleDateString('en-US', { month: 'short' })}</span>
+    <span>{new Date(data[Math.floor(data.length / 2)].date).toLocaleDateString('en-US', { month: 'short' })}</span>
+    <span>{new Date(data[data.length - 1].date).toLocaleDateString('en-US', { month: 'short' })}</span>
+  </div>
+</div>

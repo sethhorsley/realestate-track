@@ -1,16 +1,104 @@
 ---
+import { analyzeMarket } from '../lib/marketAnalysis';
+import MetricCard from '../components/MetricCard.astro';
+import Recommendation from '../components/Recommendation.astro';
+import TrendChart from '../components/TrendChart.astro';
+import '../styles/global.css';
 
+const analysis = analyzeMarket();
 ---
 
+<!DOCTYPE html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Real Estate Market Trends - Buy or Wait?</title>
+		<meta name="description" content="Analyze real estate market trends and get data-driven recommendations on whether it's a good time to buy." />
 	</head>
-	<body>
-		<h1>Astro</h1>
+	<body class="bg-gray-50 min-h-screen">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+			<!-- Header -->
+			<header class="mb-12">
+				<h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
+					Real Estate Market Tracker
+				</h1>
+				<p class="text-lg text-gray-600">
+					Data-driven insights to help you decide when to buy or sell
+				</p>
+			</header>
+
+			<!-- Market Recommendation -->
+			<section class="mb-12">
+				<Recommendation recommendation={analysis.recommendation} />
+			</section>
+
+			<!-- Key Metrics Grid -->
+			<section class="mb-12">
+				<h2 class="text-2xl font-bold text-gray-900 mb-6">Key Market Indicators</h2>
+				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+					{analysis.metrics.map(metric => (
+						<MetricCard metric={metric} />
+					))}
+				</div>
+			</section>
+
+			<!-- Trend Charts -->
+			<section class="mb-12">
+				<h2 class="text-2xl font-bold text-gray-900 mb-6">Historical Trends (12 Months)</h2>
+				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+					<TrendChart 
+						data={analysis.historicalData}
+						metricKey="medianHomePrice"
+						title="Median Home Price Trend"
+					/>
+					<TrendChart 
+						data={analysis.historicalData}
+						metricKey="mortgageRate"
+						title="Mortgage Rate Trend"
+					/>
+					<TrendChart 
+						data={analysis.historicalData}
+						metricKey="inventoryLevel"
+						title="Inventory Level Trend"
+					/>
+					<TrendChart 
+						data={analysis.historicalData}
+						metricKey="daysOnMarket"
+						title="Days on Market Trend"
+					/>
+				</div>
+			</section>
+
+			<!-- Methodology -->
+			<section class="bg-white rounded-lg shadow-md p-8 border border-gray-200">
+				<h2 class="text-2xl font-bold text-gray-900 mb-4">How Our Analysis Works</h2>
+				<div class="prose prose-gray max-w-none">
+					<p class="text-gray-700 mb-4">
+						Our recommendation engine analyzes multiple market indicators to provide you with data-driven insights:
+					</p>
+					<ul class="space-y-2 text-gray-700">
+						<li><strong>Median Home Price:</strong> Tracks average home prices. Declining prices favor buyers.</li>
+						<li><strong>Inventory Level:</strong> Measures months of housing supply. More than 6 months indicates a buyer's market.</li>
+						<li><strong>Days on Market:</strong> Average time homes stay listed. Longer periods suggest motivated sellers.</li>
+						<li><strong>Mortgage Rates:</strong> Current interest rates. Lower rates improve affordability.</li>
+						<li><strong>Price-to-Income Ratio:</strong> Compares home prices to median income. Ratios above 5 suggest overvaluation.</li>
+						<li><strong>Rent vs Buy Ratio:</strong> Compares monthly costs. Below 1 favors buying, above 1.2 favors renting.</li>
+					</ul>
+					<p class="text-gray-700 mt-4">
+						Each metric is weighted based on its impact on buying decisions, and the overall score determines our recommendation.
+					</p>
+				</div>
+			</section>
+
+			<!-- Footer -->
+			<footer class="mt-12 pt-8 border-t border-gray-300 text-center text-gray-600">
+				<p class="text-sm">
+					Built with Astro and Tailwind CSS • Data is simulated for demonstration purposes
+				</p>
+			</footer>
+		</div>
 	</body>
 </html>

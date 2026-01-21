@@ -1,0 +1,86 @@
+---
+import type { MarketRecommendation } from '../types/market';
+
+interface Props {
+  recommendation: MarketRecommendation;
+}
+
+const { recommendation } = Astro.props;
+
+const getActionConfig = (action: string) => {
+  switch (action) {
+    case 'buy':
+      return {
+        label: 'Good Time to Buy',
+        icon: '🏡',
+        bgColor: 'bg-green-50',
+        borderColor: 'border-green-300',
+        textColor: 'text-green-800',
+        badgeColor: 'bg-green-600',
+      };
+    case 'sell':
+      return {
+        label: 'Consider Waiting or Selling',
+        icon: '⏳',
+        bgColor: 'bg-red-50',
+        borderColor: 'border-red-300',
+        textColor: 'text-red-800',
+        badgeColor: 'bg-red-600',
+      };
+    default:
+      return {
+        label: 'Neutral Market - Wait',
+        icon: '⚖️',
+        bgColor: 'bg-yellow-50',
+        borderColor: 'border-yellow-300',
+        textColor: 'text-yellow-800',
+        badgeColor: 'bg-yellow-600',
+      };
+  }
+};
+
+const config = getActionConfig(recommendation.action);
+---
+
+<div class={`${config.bgColor} border-2 ${config.borderColor} rounded-xl p-8 shadow-lg`}>
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-4">
+      <span class="text-5xl">{config.icon}</span>
+      <div>
+        <h2 class={`text-3xl font-bold ${config.textColor}`}>
+          {config.label}
+        </h2>
+        <p class="text-sm text-gray-600 mt-1">
+          Market Score: <span class="font-semibold">{recommendation.score > 0 ? '+' : ''}{recommendation.score}</span> / 100
+        </p>
+      </div>
+    </div>
+    <div class="text-center">
+      <div class={`${config.badgeColor} text-white rounded-full w-24 h-24 flex items-center justify-center shadow-md`}>
+        <div>
+          <div class="text-3xl font-bold">{recommendation.confidence}%</div>
+          <div class="text-xs uppercase tracking-wide">Confidence</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    <h3 class="text-lg font-semibold text-gray-800 mb-3">Analysis:</h3>
+    {recommendation.reasoning.map((reason, index) => (
+      <div class="flex items-start gap-3 bg-white rounded-lg p-4 shadow-sm">
+        <span class={`${config.badgeColor} text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold flex-shrink-0 mt-0.5`}>
+          {index + 1}
+        </span>
+        <p class="text-gray-700 leading-relaxed">{reason}</p>
+      </div>
+    ))}
+  </div>
+
+  <div class="mt-6 pt-6 border-t border-gray-300">
+    <p class="text-sm text-gray-600 italic">
+      <strong>Note:</strong> This recommendation is based on market indicators and should not be your only consideration. 
+      Personal finances, long-term plans, and local market conditions should also factor into your decision.
+    </p>
+  </div>
+</div>
